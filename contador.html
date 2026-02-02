@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Dias sem Demandas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.93);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #555;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .counter-display {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 40px 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .counter-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .days-number {
+            font-size: 6rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .days-text {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin: 25px 0;
+            color: #1a2a6c;
+            font-weight: 600;
+            padding: 15px;
+            background-color: rgba(26, 42, 108, 0.1);
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .reset-button {
+            background: linear-gradient(to right, #b21f1f, #fd5e53);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(178, 31, 31, 0.4);
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .reset-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(178, 31, 31, 0.5);
+        }
+        
+        .reset-button:active {
+            transform: translateY(0);
+        }
+        
+        .reset-button i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .reset-confirmation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(253, 237, 237, 0.9);
+            border-radius: 10px;
+            display: none;
+            border-left: 5px solid #b21f1f;
+        }
+        
+        .reset-confirmation.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .reset-confirmation p {
+            margin-bottom: 15px;
+            color: #b21f1f;
+            font-weight: 600;
+        }
+        
+        .confirmation-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .confirmation-buttons button {
+            padding: 10px 25px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .confirm-reset {
+            background-color: #b21f1f;
+            color: white;
+        }
+        
+        .confirm-reset:hover {
+            background-color: #8a1818;
+        }
+        
+        .cancel-reset {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        
+        .cancel-reset:hover {
+            background-color: #c9c9c9;
+        }
+        
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+        
+        .info-box {
+            flex: 1;
+            padding: 15px;
+            background-color: rgba(26, 42, 108, 0.05);
+            border-radius: 10px;
+            margin: 0 10px;
+        }
+        
+        .info-box h3 {
+            color: #1a2a6c;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .info-box p {
+            color: #555;
+            font-size: 1rem;
+        }
+        
+        .last-reset {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 30px;
+            font-style: italic;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .days-number {
+                font-size: 4.5rem;
+            }
+            
+            .info-panel {
+                flex-direction: column;
+            }
+            
+            .info-box {
+                margin: 10px 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .days-number {
+                font-size: 3.5rem;
+            }
+            
+            .reset-button {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Contador de Dias sem Demandas</h1>
+            <p class="subtitle">Acompanhe quantos dias sua equipe está livre de demandas da qualidade</p>
+        </header>
+        
+        <main>
+            <div class="counter-display">
+                <div class="days-number" id="days-counter">0</div>
+                <div class="days-text">DIAS</div>
+            </div>
+            
+            <div class="message" id="message">
+                Estamos há <span id="message-days">0</span> dias sem Demandas da Qualidade!
+            </div>
+            
+            <button class="reset-button" id="reset-button">
+                <i class="fas fa-redo-alt"></i> Resetar Contador
+            </button>
+            
+            <div class="reset-confirmation" id="reset-confirmation">
+                <p>Tem certeza que deseja resetar o contador? Isso irá zerar a contagem de dias.</p>
+                <div class="confirmation-buttons">
+                    <button class="confirm-reset" id="confirm-reset">Sim, resetar contador</button>
+                    <button class="cancel-reset" id="cancel-reset">Não, cancelar</button>
+                </div>
+            </div>
+            
+            <div class="last-reset" id="last-reset">
+                Último reset: Nunca
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-box">
+                    <h3>Como funciona</h3>
+                    <p>O contador aumenta automaticamente a cada dia. Use o botão "Resetar" quando houver uma nova demanda da qualidade.</p>
+                </div>
+                
+                <div class="info-box">
+                    <h3>Dados salvos</h3>
+                    <p>Seus dados são salvos localmente no navegador. O contador continuará funcionando mesmo após fechar a página.</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Contador desenvolvido para acompanhamento de demandas da qualidade</p>
+        </footer>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const daysCounter = document.getElementById('days-counter');
+        const messageDays = document.getElementById('message-days');
+        const resetButton = document.getElementById('reset-button');
+        const resetConfirmation = document.getElementById('reset-confirmation');
+        const confirmReset = document.getElementById('confirm-reset');
+        const cancelReset = document.getElementById('cancel-reset');
+        const lastResetElement = document.getElementById('last-reset');
+        
+        // Chaves para localStorage
+        const STORAGE_KEY = 'quality_demand_counter';
+        const LAST_RESET_KEY = 'quality_demand_last_reset';
+        
+        // Inicializar contador
+        function initCounter() {
+            // Obter a data atual
+            const now = new Date();
+            const today = now.toDateString();
+            
+            // Verificar se já temos dados salvos
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            const lastResetData = localStorage.getItem(LAST_RESET_KEY);
+            
+            let counterData;
+            
+            if (savedData) {
+                counterData = JSON.parse(savedData);
+                
+                // Verificar se é um novo dia
+                if (counterData.lastDate !== today) {
+                    // Calcular quantos dias se passaram desde a última atualização
+                    const lastDate = new Date(counterData.lastDate);
+                    const daysDiff = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
+                    
+                    // Atualizar contador se passou pelo menos um dia completo
+                    if (daysDiff >= 1) {
+                        counterData.days += daysDiff;
+                        counterData.lastDate = today;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(counterData));
+                    }
+                }
+            } else {
+                // Criar dados iniciais
+                counterData = {
+                    days: 0,
+                    lastDate: today
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(counterData));
+            }
+            
+            // Atualizar exibição do contador
+            updateCounterDisplay(counterData.days);
+            
+            // Atualizar última data de reset
+            if (lastResetData) {
+                const lastResetDate = new Date(lastResetData);
+                lastResetElement.textContent = `Último reset: ${formatDate(lastResetDate)}`;
+            }
+        }
+        
+        // Atualizar exibição do contador
+        function updateCounterDisplay(days) {
+            daysCounter.textContent = days;
+            messageDays.textContent = days;
+            
+            // Adicionar efeito visual quando o número aumentar
+            if (days > 0) {
+                daysCounter.classList.add('pulse');
+                setTimeout(() => {
+                    daysCounter.classList.remove('pulse');
+                }, 2000);
+            }
+        }
+        
+        // Formatar data para exibição
+        function formatDate(date) {
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            
+            return `${day}/${month}/${year} às ${hours}:${minutes}`;
+        }
+        
+        // Resetar contador
+        function resetCounter() {
+            // Atualizar dados no localStorage
+            const now = new Date();
+            const today = now.toDateString();
+            
+            const newData = {
+                days: 0,
+                lastDate: today
+            };
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+            localStorage.setItem(LAST_RESET_KEY, now.toISOString());
+            
+            // Atualizar exibição
+            updateCounterDisplay(0);
+            lastResetElement.textContent = `Último reset: ${formatDate(now)}`;
+            
+            // Esconder confirmação
+            resetConfirmation.classList.remove('show');
+            
+            // Mostrar mensagem temporária
+            const originalText = resetButton.innerHTML;
+            resetButton.innerHTML = '<i class="fas fa-check"></i> Contador zerado!';
+            resetButton.style.background = 'linear-gradient(to right, #2d8c1f, #5fd753)';
+            
+            setTimeout(() => {
+                resetButton.innerHTML = originalText;
+                resetButton.style.background = 'linear-gradient(to right, #b21f1f, #fd5e53)';
+            }, 3000);
+        }
+        
+        // Event Listeners
+        resetButton.addEventListener('click', () => {
+            resetConfirmation.classList.add('show');
+        });
+        
+        confirmReset.addEventListener('click', resetCounter);
+        
+        cancelReset.addEventListener('click', () => {
+            resetConfirmation.classList.remove('show');
+        });
+        
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', initCounter);
+        
+        // Atualizar contador se a página ficar aberta durante a meia-noite
+        setInterval(() => {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            
+            // Verificar se é meia-noite
+            if (hours === 0 && minutes === 0) {
+                initCounter();
+            }
+        }, 60000); // Verificar a cada minuto
+    </script>
+</body>
+</html>
